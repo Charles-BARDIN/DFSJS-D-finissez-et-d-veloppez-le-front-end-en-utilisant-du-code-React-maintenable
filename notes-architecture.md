@@ -216,6 +216,8 @@ Le README décrit une `Project Structure` avec `public/`, `tailwind.config.js`, 
 4. **Typage strict** — toutes les structures de données sont décrites dans `models/`. Plus aucun `any`.
 5. **Simplicité avant tout** — pas de sous-dossier inutile : la profondeur reste minimale tant qu'elle n'apporte rien.
 
+> **Schéma associé** : `architecture.drawio` à la racine du projet (ouvrable avec [diagrams.net](https://app.diagrams.net) — drag & drop — ou l'extension VS Code « Draw.io Integration »). Il représente visuellement l'arborescence, le flux de données et les dépendances décrits ci-dessous.
+
 ## 7. Arborescence cible
 
 ```

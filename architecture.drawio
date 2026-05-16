@@ -1,0 +1,219 @@
+<mxfile host="app.diagrams.net" agent="claude-code">
+  <diagram name="Architecture" id="arch1">
+    <mxGraphModel dx="2838" dy="1820" grid="1" gridSize="10" guides="1" tooltips="1" connect="1" arrows="1" fold="1" page="1" pageScale="1" pageWidth="1500" pageHeight="950" math="0" shadow="0">
+      <root>
+        <mxCell id="0" />
+        <mxCell id="1" parent="0" />
+        <mxCell id="title" parent="1" style="text;html=1;strokeColor=none;fillColor=none;align=center;verticalAlign=middle;whiteSpace=wrap;rounded=0;fontSize=20;fontStyle=1;" value="TéléSport — Architecture front-end" vertex="1">
+          <mxGeometry height="40" width="500" x="660" y="-80" as="geometry" />
+        </mxCell>
+        <mxCell id="grp_bootstrap" parent="1" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#dae8fc;strokeColor=#6c8ebf;verticalAlign=top;fontStyle=1;fontSize=12;dashed=0;" value="Bootstrap / Routing (src/)" vertex="1">
+          <mxGeometry height="125" width="640" x="-100" y="185" as="geometry" />
+        </mxCell>
+        <mxCell id="grp_pages" parent="1" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#d5e8d4;strokeColor=#82b366;verticalAlign=top;fontStyle=1;fontSize=12;" value="app/pages/ — smart components (1 par route)" vertex="1">
+          <mxGeometry height="355" width="310" x="610" y="65" as="geometry" />
+        </mxCell>
+        <mxCell id="grp_hooks" parent="1" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#ffe6cc;strokeColor=#d79b00;verticalAlign=top;fontStyle=1;fontSize=12;" value="app/hooks/ — point d&#39;accès unique aux données" vertex="1">
+          <mxGeometry height="120" width="540" x="960" y="-40" as="geometry" />
+        </mxCell>
+        <mxCell id="grp_models" parent="1" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#e1d5e7;strokeColor=#9673a6;verticalAlign=top;fontStyle=1;fontSize=12;" value="app/models/" vertex="1">
+          <mxGeometry height="120" width="220" x="1590" y="220" as="geometry" />
+        </mxCell>
+        <mxCell id="grp_data" parent="1" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#fff2cc;strokeColor=#d6b656;verticalAlign=top;fontStyle=1;fontSize=12;" value="assets/ — data source (frontière API)" vertex="1">
+          <mxGeometry height="225" width="320" x="1610" y="-40" as="geometry" />
+        </mxCell>
+        <mxCell id="grp_components" parent="1" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#f8cecc;strokeColor=#b85450;verticalAlign=top;fontStyle=1;fontSize=12;" value="app/components/ — dumb components (props → JSX)" vertex="1">
+          <mxGeometry height="415" width="380" x="1060" y="105" as="geometry" />
+        </mxCell>
+        <mxCell id="main" parent="1" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#ffffff;strokeColor=#6c8ebf;fontSize=12;" value="main.tsx&#xa;createRoot + StrictMode" vertex="1">
+          <mxGeometry height="60" width="220" x="-80" y="225" as="geometry" />
+        </mxCell>
+        <mxCell id="app" parent="1" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#ffffff;strokeColor=#6c8ebf;fontSize=12;fontStyle=1;" value="App.tsx&#xa;&lt;BrowserRouter&gt; + &lt;Routes&gt;" vertex="1">
+          <mxGeometry height="60" width="280" x="240" y="225" as="geometry" />
+        </mxCell>
+        <mxCell id="home" parent="1" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#ffffff;strokeColor=#82b366;fontSize=12;" value="HomePage&#xa;route: /&#xa;useData() + useNavigate()" vertex="1">
+          <mxGeometry height="70" width="240" x="650" y="125" as="geometry" />
+        </mxCell>
+        <mxCell id="country" parent="1" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#ffffff;strokeColor=#82b366;fontSize=12;" value="CountryPage&#xa;route: /country/:id&#xa;useData() + useParams()" vertex="1">
+          <mxGeometry height="70" width="240" x="650" y="225" as="geometry" />
+        </mxCell>
+        <mxCell id="notfound" parent="1" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#ffffff;strokeColor=#82b366;fontSize=12;" value="NotFoundPage&#xa;route: *&#xa;fallback 404" vertex="1">
+          <mxGeometry height="70" width="240" x="650" y="325" as="geometry" />
+        </mxCell>
+        <mxCell id="usedata" parent="1" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#ffffff;strokeColor=#d79b00;fontSize=12;fontStyle=1;" value="useData()&#xa;{ olympics: Olympic[], isLoading: boolean }&#xa;useState + useEffect + cleanup" vertex="1">
+          <mxGeometry height="70" width="420" x="1040" as="geometry" />
+        </mxCell>
+        <mxCell id="olympic" parent="1" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#ffffff;strokeColor=#9673a6;fontSize=12;" value="Olympic.ts&#xa;interface Olympic&#xa;interface Participation" vertex="1">
+          <mxGeometry height="70" width="180" x="1610" y="245" as="geometry" />
+        </mxCell>
+        <mxCell id="json" parent="1" style="shape=cylinder3;whiteSpace=wrap;html=1;boundedLbl=1;backgroundOutline=1;size=15;fillColor=#ffffff;strokeColor=#d6b656;fontSize=12;" value="olympics.json&#xa;(mock statique — aujourd&#39;hui)" vertex="1">
+          <mxGeometry height="80" width="280" x="1630" y="-10" as="geometry" />
+        </mxCell>
+        <mxCell id="api" parent="1" style="shape=cloud;whiteSpace=wrap;html=1;fillColor=#ffffff;strokeColor=#d6b656;dashed=1;fontSize=12;fontStyle=2;" value="REST API&#xa;(à venir)" vertex="1">
+          <mxGeometry height="80" width="220" x="1660" y="100" as="geometry" />
+        </mxCell>
+        <mxCell id="indic" parent="1" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#ffffff;strokeColor=#b85450;fontSize=12;" value="Indicator&#xa;props: label, value, accentClassName" vertex="1">
+          <mxGeometry height="60" width="340" x="1080" y="240" as="geometry" />
+        </mxCell>
+        <mxCell id="loader" parent="1" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#ffffff;strokeColor=#b85450;fontSize=12;" value="Loader&#xa;écran de chargement plein-écran" vertex="1">
+          <mxGeometry height="60" width="340" x="1080" y="330" as="geometry" />
+        </mxCell>
+        <mxCell id="pie" parent="1" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#ffffff;strokeColor=#b85450;fontSize=12;" value="MedalsPieChart&#xa;props: olympics, onCountrySelect?&#xa;Chart.js (Pie + Tooltip + Legend)" vertex="1">
+          <mxGeometry height="80" width="340" x="1080" y="130" as="geometry" />
+        </mxCell>
+        <mxCell id="line" parent="1" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#ffffff;strokeColor=#b85450;fontSize=12;" value="EvolutionLineChart&#xa;props: participations&#xa;Chart.js (Line + Scales)" vertex="1">
+          <mxGeometry height="80" width="340" x="1080" y="420" as="geometry" />
+        </mxCell>
+        <mxCell id="legend" parent="1" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#f5f5f5;strokeColor=#666666;align=left;verticalAlign=top;fontSize=11;" value="Légende&#xa;— flèche pleine : import / appel direct&#xa;— flèche pointillée : callback (remontée d&#39;événement) ou évolution future&#xa;— flèche fine ouverte : utilisation de types" vertex="1">
+          <mxGeometry height="100" width="540" y="2220" as="geometry" />
+        </mxCell>
+        <mxCell id="e_main_app" edge="1" parent="1" source="main" style="endArrow=classic;html=1;fontSize=10;noEdgeStyle=1;orthogonal=1;" target="app" value="render &lt;App /&gt;">
+          <mxGeometry relative="1" as="geometry">
+            <Array as="points">
+              <mxPoint x="152" y="255" />
+              <mxPoint x="228" y="255" />
+            </Array>
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="e_app_home" edge="1" parent="1" source="app" style="endArrow=classic;html=1;fontSize=10;noEdgeStyle=1;orthogonal=1;" target="home" value="Route /">
+          <mxGeometry relative="1" as="geometry">
+            <Array as="points">
+              <mxPoint x="612" y="233.33333333333334" />
+              <mxPoint x="688" y="150" />
+            </Array>
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="e_app_country" edge="1" parent="1" source="app" style="endArrow=classic;html=1;fontSize=10;noEdgeStyle=1;orthogonal=1;" target="country" value="Route /country/:id">
+          <mxGeometry relative="1" as="geometry">
+            <Array as="points">
+              <mxPoint x="614" y="250" />
+              <mxPoint x="688" y="250" />
+            </Array>
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="e_app_notfound" edge="1" parent="1" source="app" style="endArrow=classic;html=1;fontSize=10;noEdgeStyle=1;orthogonal=1;" target="notfound" value="Route *">
+          <mxGeometry relative="1" as="geometry">
+            <Array as="points">
+              <mxPoint x="612" y="266.6666666666667" />
+              <mxPoint x="688" y="350" />
+            </Array>
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="e_home_usedata" edge="1" parent="1" source="home" style="endArrow=classic;html=1;fontSize=10;noEdgeStyle=1;orthogonal=1;" target="usedata" value="useData()">
+          <mxGeometry relative="1" as="geometry">
+            <Array as="points">
+              <mxPoint x="952" y="126" />
+              <mxPoint x="1028" y="20" />
+            </Array>
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="e_country_usedata" edge="1" parent="1" source="country" style="endArrow=classic;html=1;fontSize=10;noEdgeStyle=1;orthogonal=1;" target="usedata" value="useData()">
+          <mxGeometry relative="1" as="geometry">
+            <Array as="points">
+              <mxPoint x="952" y="226" />
+              <mxPoint x="1028" y="50" />
+            </Array>
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="e_usedata_json" edge="1" parent="1" source="usedata" style="endArrow=classic;html=1;fontSize=10;noEdgeStyle=1;orthogonal=1;" target="json" value="import">
+          <mxGeometry relative="1" as="geometry">
+            <Array as="points">
+              <mxPoint x="1472" y="15" />
+              <mxPoint x="1548" y="35" />
+            </Array>
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="e_usedata_api" edge="1" parent="1" source="usedata" style="endArrow=classic;html=1;dashed=1;fontSize=10;fontStyle=2;noEdgeStyle=1;orthogonal=1;" target="api" value="fetch (à venir)">
+          <mxGeometry relative="1" as="geometry">
+            <Array as="points">
+              <mxPoint x="1474" y="35" />
+              <mxPoint x="1548" y="145" />
+            </Array>
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="e_usedata_olympic" edge="1" parent="1" source="usedata" style="endArrow=open;html=1;dashed=1;fontSize=10;noEdgeStyle=1;orthogonal=1;" target="olympic" value="utilise types">
+          <mxGeometry relative="1" as="geometry">
+            <Array as="points">
+              <mxPoint x="1472" y="55" />
+              <mxPoint x="1548" y="230" />
+            </Array>
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="e_home_indic" edge="1" parent="1" source="home" style="endArrow=classic;html=1;fontSize=10;noEdgeStyle=1;orthogonal=1;" target="indic" value="× N (.map)">
+          <mxGeometry relative="1" as="geometry">
+            <Array as="points">
+              <mxPoint x="956" y="162" />
+              <mxPoint x="1028" y="227.5" />
+            </Array>
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="e_home_loader" edge="1" parent="1" source="home" style="endArrow=classic;html=1;fontSize=10;noEdgeStyle=1;orthogonal=1;" target="loader" value="if isLoading">
+          <mxGeometry relative="1" as="geometry">
+            <Array as="points">
+              <mxPoint x="954" y="174" />
+              <mxPoint x="1028" y="317.5" />
+            </Array>
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="e_home_pie" edge="1" parent="1" source="home" style="endArrow=classic;html=1;fontSize=10;noEdgeStyle=1;orthogonal=1;" target="pie" value="render">
+          <mxGeometry relative="1" as="geometry">
+            <Array as="points">
+              <mxPoint x="954" y="138" />
+              <mxPoint x="1028" y="122.5" />
+            </Array>
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="e_pie_home" edge="1" parent="1" source="pie" style="endArrow=classic;html=1;dashed=1;fontSize=10;fontStyle=2;noEdgeStyle=1;orthogonal=1;" target="home" value="onCountrySelect(id) → navigate(/country/id)">
+          <mxGeometry relative="1" as="geometry">
+            <Array as="points">
+              <mxPoint x="1028" y="157.5" />
+              <mxPoint x="954" y="150" />
+            </Array>
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="e_country_indic" edge="1" parent="1" source="country" style="endArrow=classic;html=1;fontSize=10;noEdgeStyle=1;orthogonal=1;" target="indic" value="× N (.map)">
+          <mxGeometry relative="1" as="geometry">
+            <Array as="points">
+              <mxPoint x="954" y="238" />
+              <mxPoint x="1028" y="252.5" />
+            </Array>
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="e_country_loader" edge="1" parent="1" source="country" style="endArrow=classic;html=1;fontSize=10;noEdgeStyle=1;orthogonal=1;" target="loader" value="if isLoading">
+          <mxGeometry relative="1" as="geometry">
+            <Array as="points">
+              <mxPoint x="956" y="250" />
+              <mxPoint x="1028" y="342.5" />
+            </Array>
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="e_country_line" edge="1" parent="1" source="country" style="endArrow=classic;html=1;fontSize=10;noEdgeStyle=1;orthogonal=1;" target="line" value="render">
+          <mxGeometry relative="1" as="geometry">
+            <Array as="points">
+              <mxPoint x="954" y="262" />
+              <mxPoint x="1028" y="430" />
+            </Array>
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="e_country_olympic" edge="1" parent="1" source="country" style="endArrow=open;html=1;dashed=1;fontSize=10;noEdgeStyle=1;orthogonal=1;" target="olympic" value="utilise types">
+          <mxGeometry relative="1" as="geometry">
+            <Array as="points">
+              <mxPoint x="952" y="274" />
+              <mxPoint x="990" y="500" />
+              <mxPoint x="1510" y="500" />
+              <mxPoint x="1548" y="270" />
+            </Array>
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="e_pie_olympic" edge="1" parent="1" source="pie" style="endArrow=open;html=1;dashed=1;fontSize=10;noEdgeStyle=1;orthogonal=1;" target="olympic" value="utilise types">
+          <mxGeometry relative="1" as="geometry">
+            <Array as="points">
+              <mxPoint x="1472" y="140" />
+              <mxPoint x="1546" y="250" />
+            </Array>
+          </mxGeometry>
+        </mxCell>
+      </root>
+    </mxGraphModel>
+  </diagram>
+</mxfile>

@@ -2,6 +2,7 @@
 
 Documentation de référence de l'architecture React du projet TéléSport.
 Pour le détail de l'analyse qui a mené à cette organisation, voir [`notes-architecture.md`](./notes-architecture.md).
+Pour le schéma visuel (composants, hook, flux de données, callbacks, modèles, frontière API), voir [`architecture.drawio`](./architecture.drawio) — ouvrable avec [diagrams.net](https://app.diagrams.net) ou l'extension VS Code « Draw.io Integration ».
 
 ## Stack
 

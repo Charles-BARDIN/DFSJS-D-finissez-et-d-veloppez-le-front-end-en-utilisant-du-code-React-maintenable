@@ -1,5 +1,11 @@
 import type { FC } from 'react'
-import { Chart as ChartJS, ArcElement, Tooltip, Legend } from 'chart.js'
+import {
+  Chart as ChartJS,
+  ArcElement,
+  Tooltip,
+  Legend,
+} from 'chart.js'
+import type { ActiveElement, ChartEvent } from 'chart.js'
 import { Pie } from 'react-chartjs-2'
 import type { Olympic } from '../models/Olympic'
 
@@ -15,9 +21,13 @@ const PALETTE = [
 
 interface MedalsPieChartProps {
   olympics: Olympic[]
+  onCountrySelect?: (countryId: number) => void
 }
 
-export const MedalsPieChart: FC<MedalsPieChartProps> = ({ olympics }) => {
+export const MedalsPieChart: FC<MedalsPieChartProps> = ({
+  olympics,
+  onCountrySelect,
+}) => {
   const chartData = {
     labels: olympics.map((o) => o.name),
     datasets: [
@@ -36,6 +46,17 @@ export const MedalsPieChart: FC<MedalsPieChartProps> = ({ olympics }) => {
   const chartOptions = {
     responsive: true,
     maintainAspectRatio: false,
+    onClick: (_event: ChartEvent, elements: ActiveElement[]) => {
+      if (!onCountrySelect || elements.length === 0) return
+      const index = elements[0].index
+      const country = olympics[index]
+      if (country) onCountrySelect(country.id)
+    },
+    onHover: (event: ChartEvent, elements: ActiveElement[]) => {
+      const target = event.native?.target as HTMLElement | null
+      if (!target || !onCountrySelect) return
+      target.style.cursor = elements.length > 0 ? 'pointer' : 'default'
+    },
     plugins: {
       legend: {
         position: 'bottom' as const,

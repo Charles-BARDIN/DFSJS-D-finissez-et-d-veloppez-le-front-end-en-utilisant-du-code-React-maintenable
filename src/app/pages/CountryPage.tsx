@@ -3,10 +3,13 @@ import { Link, useParams } from 'react-router-dom'
 import { useData } from '../hooks/useData'
 import { Indicator } from '../components/Indicator'
 import { EvolutionLineChart } from '../components/EvolutionLineChart'
+import { Loader } from '../components/Loader'
 
 export const CountryPage: FC = () => {
   const { id } = useParams<{ id: string }>()
-  const { olympics } = useData()
+  const { olympics, isLoading } = useData()
+
+  if (isLoading) return <Loader />
 
   const country = olympics.find((o) => o.id === Number(id))
 

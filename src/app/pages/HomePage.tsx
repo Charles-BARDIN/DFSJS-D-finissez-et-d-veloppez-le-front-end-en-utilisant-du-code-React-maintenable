@@ -1,10 +1,15 @@
 import type { FC } from 'react'
+import { useNavigate } from 'react-router-dom'
 import { useData } from '../hooks/useData'
 import { Indicator } from '../components/Indicator'
+import { Loader } from '../components/Loader'
 import { MedalsPieChart } from '../components/MedalsPieChart'
 
 export const HomePage: FC = () => {
-  const { olympics } = useData()
+  const { olympics, isLoading } = useData()
+  const navigate = useNavigate()
+
+  if (isLoading) return <Loader />
 
   const totalParticipatingCountries = olympics.length
   const totalGamesEditions = new Set(
@@ -50,7 +55,10 @@ export const HomePage: FC = () => {
         </div>
 
         <div className="bg-gray-800 p-8 rounded-lg shadow-xl">
-          <MedalsPieChart olympics={olympics} />
+          <MedalsPieChart
+            olympics={olympics}
+            onCountrySelect={(countryId) => navigate(`/country/${countryId}`)}
+          />
         </div>
 
         <div className="text-sm text-gray-400">

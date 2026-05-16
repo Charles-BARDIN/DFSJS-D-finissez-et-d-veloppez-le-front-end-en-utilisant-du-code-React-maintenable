@@ -1,0 +1,179 @@
+# Architecture front-end — TéléSport
+
+Documentation de référence de l'architecture React du projet TéléSport.
+Pour le détail de l'analyse qui a mené à cette organisation, voir [`notes-architecture.md`](./notes-architecture.md).
+
+## Stack
+
+React 19 · TypeScript (strict) · Vite 7 · React Router 6 · Tailwind CSS 4 · Chart.js + react-chartjs-2.
+
+## Arborescence
+
+```
+src/
+├── App.tsx                              ← composant racine : routing uniquement
+├── main.tsx                             ← point d'entrée React (createRoot + StrictMode)
+├── index.css                            ← styles globaux (Tailwind + police)
+├── assets/
+│   └── olympics.json                    ← données mockées (futur : remplacé par une API REST)
+└── app/
+    ├── models/
+    │   └── Olympic.ts                   ← interfaces du domaine
+    ├── hooks/
+    │   └── useData.ts                   ← seul point d'accès aux données
+    ├── components/                      ← composants « dumb » réutilisables
+    │   ├── Indicator.tsx
+    │   ├── Loader.tsx
+    │   ├── MedalsPieChart.tsx
+    │   └── EvolutionLineChart.tsx
+    └── pages/                           ← composants « smart » (un par route)
+        ├── HomePage.tsx
+        ├── CountryPage.tsx
+        └── NotFoundPage.tsx
+```
+
+Le wrapper `src/app/` isole le code applicatif. Le shell technique (`App.tsx`, `main.tsx`, `index.css`) reste à la racine de `src/`.
+
+## Principes directeurs
+
+1. **Une responsabilité par fichier** — un composant = un fichier = un rôle clair.
+2. **Séparation smart / dumb** — les pages orchestrent, les composants présentent.
+3. **Tout accès aux données passe par `hooks/`** — c'est le point de bascule mock → API REST.
+4. **Typage strict** — toutes les structures sont décrites dans `models/`. Aucun `any` dans le code.
+5. **Simplicité avant tout** — pas de sous-dossier inutile, pas de pattern qui n'apporte rien à l'échelle du projet.
+
+## Modèles (`app/models/`)
+
+`Olympic.ts` expose deux interfaces :
+
+- `Participation` — une édition des JO pour un pays (`year`, `city`, `medalsCount`, `athleteCount`).
+- `Olympic` — un pays avec son tableau de `participations`.
+
+Ces types sont consommés par le hook, les composants et les pages. Toute évolution de la forme des données passe par ce fichier ; TypeScript propage automatiquement les conséquences.
+
+## Hook de données (`app/hooks/useData.ts`)
+
+```ts
+useData(): { olympics: Olympic[]; isLoading: boolean }
+```
+
+Responsabilités :
+
+- charger les données (aujourd'hui : import JSON local + `setTimeout` de 500 ms pour simuler une latence ; demain : `fetch` d'une API REST) ;
+- exposer un état `isLoading` dédié, pour permettre aux pages d'afficher un écran de chargement ;
+- nettoyer ses effets (`clearTimeout` au démontage) pour rester robuste face au double-render de `StrictMode` et à un futur arrêt prématuré côté réseau.
+
+**C'est le seul module de l'application qui connaît la source de la donnée.** Quand l'API back-end sera prête, on remplace le corps du hook (l'import JSON par un `fetch`, l'éventuelle gestion d'erreur, le retry…) ; les pages et composants consommateurs **ne changent pas une ligne**.
+
+> Limite connue : `useData()` étant appelé indépendamment par chaque page, chaque navigation ré-instancie l'état local et rejoue le loader. Pour mutualiser l'état entre toutes les pages, l'évolution naturelle consiste à hisser la logique dans un `DataProvider` (Context API) au-dessus de `<Routes>`. Le hook deviendrait alors un simple `useContext(DataContext)`. Non implémenté à ce stade — l'API publique du hook reste prête pour cette bascule.
+
+## Composants dumb (`app/components/`)
+
+Composants de présentation purs : reçoivent leurs données en props, ne connaissent ni la source ni le routing.
+
+| Composant | Props | Rôle |
+|---|---|---|
+| `Indicator` | `label`, `value`, `accentClassName?` | Carte d'indicateur unitaire. Utilisée via `.map()` dans les pages pour éviter la duplication. |
+| `Loader` | — | Écran de chargement plein-écran. Partagé par `HomePage` et `CountryPage`. |
+| `MedalsPieChart` | `olympics: Olympic[]`, `onCountrySelect?: (id: number) => void` | Graphique camembert des médailles par pays. Encapsule l'enregistrement et la configuration Chart.js (Pie + Tooltip + Legend). Émet l'identifiant du pays sélectionné au clic — sans connaître la route à utiliser. |
+| `EvolutionLineChart` | `participations: Participation[]` | Graphique courbe de l'évolution des médailles dans le temps. Encapsule la configuration Chart.js (Line + scales + grilles). Trie les participations par année pour rendre l'affichage déterministe. |
+
+Chaque composant de graphique enregistre **uniquement** les modules Chart.js dont il a besoin (plus de bloc `ChartJS.register(...)` global gonflé).
+
+## Pages (`app/pages/`)
+
+Composants orchestrateurs : montés par le router, consomment les hooks, composent les composants dumbs.
+
+| Page | Route | Rôle |
+|---|---|---|
+| `HomePage` | `/` | Dashboard global. Lit `useData()`, calcule les indicateurs agrégés (nombre de pays, nombre d'éditions uniques dérivé des données — plus de magic number), affiche les `Indicator` via `.map()` + `MedalsPieChart`. Branche la navigation via `useNavigate()` en réponse à `onCountrySelect`. |
+| `CountryPage` | `/country/:id` | Détail d'un pays. Lit `:id` via `useParams`, retrouve le pays via `useData()`, gère le cas « pays introuvable » (rendu d'un fallback + lien retour), calcule les agrégats du pays, affiche les `Indicator` + `EvolutionLineChart`. |
+| `NotFoundPage` | `*` (catch-all) | Page 404 minimale, lien retour vers l'accueil. |
+
+Une page se reconnaît au schéma :
+
+```tsx
+const SomePage: FC = () => {
+  const { olympics, isLoading } = useData()    // 1. accès aux données via le hook
+  if (isLoading) return <Loader />             // 2. early return loading
+  // 3. dérivations métier (filtrage, agrégats)
+  // 4. composition de composants dumb
+}
+```
+
+## Routing (`src/App.tsx`)
+
+```tsx
+<BrowserRouter>
+  <Routes>
+    <Route path="/" element={<HomePage />} />
+    <Route path="/country/:id" element={<CountryPage />} />
+    <Route path="*" element={<NotFoundPage />} />
+  </Routes>
+</BrowserRouter>
+```
+
+`App.tsx` ne contient **rien d'autre** : pas de données, pas de composants définis localement, pas de logique métier. Toute extension future du routing passe par ce seul fichier.
+
+## Flux des données
+
+```
+                 ┌─────────────┐
+                 │   App.tsx   │  (router)
+                 └──────┬──────┘
+            ┌───────────┼───────────┐
+            ▼           ▼           ▼
+        HomePage   CountryPage   NotFoundPage
+        (smart)     (smart)        (dumb)
+            │           │
+            ▼           ▼
+          ┌──────────────────────┐
+          │  useData (hook)      │
+          └──────────┬───────────┘
+                     │
+                     ▼
+            assets/olympics.json
+            (futur : fetch API REST)
+
+  HomePage    ──► Indicator (× N) + MedalsPieChart
+                                       │ onCountrySelect(id)
+                                       ▼
+                                useNavigate('/country/:id')
+  CountryPage ──► Indicator (× N) + EvolutionLineChart
+```
+
+Les flèches descendent toujours de smart vers dumb. Aucun composant dumb ne remonte vers `useData` ni vers le router : ils communiquent vers le haut uniquement via leurs callbacks.
+
+## Préparation à l'intégration back-end
+
+L'architecture est conçue pour que la bascule mock → API soit la plus indolore possible :
+
+1. **Format de donnée déjà conforme** — `assets/olympics.json` simule la réponse d'un endpoint REST. Côté UI, on consomme déjà du `Olympic[]`.
+2. **`useData` est le seul consommateur direct des données.** Quand l'API est prête, on modifie le corps du hook (`fetch`, sérialisation, gestion d'erreur, retry…) ; les pages et composants restent inchangés.
+3. **`isLoading` déjà géré par l'UI** — l'application sait déjà afficher un état de chargement, elle gérera naturellement la latence réseau réelle.
+4. **Modèles typés** — quand la spec d'API (OpenAPI / Swagger) sera disponible, on alignera `Olympic.ts` et TypeScript signalera immédiatement toutes les incompatibilités dans les composants consommateurs.
+5. **Aucune logique de domaine dans les composants** — filtrage, pagination, tri éventuels s'ajouteront dans le hook sans toucher au reste.
+
+Évolutions futures naturelles :
+
+- Ajouter un état `error` dans `useData` pour gérer les échecs réseau.
+- Remonter l'état du hook dans un `DataProvider` (Context API) pour partager le chargement entre routes (cf. limite connue dans la section « Hook de données »).
+- Migrer vers `react-query` / TanStack Query si le volume de données ou les besoins de cache augmentent.
+
+## Conventions de code
+
+- **Functional components + hooks natifs uniquement** (pas de classe, pas de HOC).
+- **`import type`** pour les imports purement typés (cohérent avec `verbatimModuleSyntax: true`).
+- **Composants nommés** (`export const X: FC = ...`) — pas d'export `default`, pour faciliter la recherche et le renommage.
+- **Tailwind** pour le styling, aucun style inline (sauf si réellement dynamique).
+- **Lint zéro warning** (`npm run lint`) et **`tsc -b`** propres comme garde-fous CI.
+
+## Scripts utiles
+
+```bash
+npm install        # installe les dépendances
+npm run dev        # serveur de développement (http://localhost:5173)
+npm run build      # build de production (tsc -b + vite build)
+npm run lint       # ESLint, max-warnings 0
+npm run preview    # prévisualisation du build de prod
+```

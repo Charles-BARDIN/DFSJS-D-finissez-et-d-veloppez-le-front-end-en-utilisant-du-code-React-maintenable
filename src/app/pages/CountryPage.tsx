@@ -4,12 +4,14 @@ import { useData } from '../hooks/useData'
 import { HeaderComponent } from '../components/HeaderComponent'
 import { EvolutionLineChart } from '../components/EvolutionLineChart'
 import { Loader } from '../components/Loader'
+import { ErrorState } from '../components/ErrorState'
 
 export const CountryPage: FC = () => {
   const { id } = useParams<{ id: string }>()
-  const { olympics, isLoading } = useData()
+  const { olympics, isLoading, error } = useData()
 
   if (isLoading) return <Loader />
+  if (error) return <ErrorState message={error} />
 
   const olympic = olympics.find((o) => o.id === Number(id))
 

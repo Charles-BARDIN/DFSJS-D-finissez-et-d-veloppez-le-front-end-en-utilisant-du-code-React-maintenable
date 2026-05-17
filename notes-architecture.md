@@ -265,6 +265,7 @@ src/
 │   │   ├── HeaderComponent.tsx
 │   │   ├── Indicator.tsx
 │   │   ├── Loader.tsx
+│   │   ├── ErrorState.tsx
 │   │   ├── MedalsPieChart.tsx
 │   │   └── EvolutionLineChart.tsx
 │   ├── pages/                       ← composants « smart » (une page = une route)
@@ -320,17 +321,19 @@ Centralise :
 
 - la récupération des données (`useEffect` + `setTimeout` pour simuler le délai, puis plus tard `fetch`) ;
 - l'état `isLoading` dédié (plus de « loading » dérivé de `data === null`) ;
-- l'état `error` (préparé pour la suite, même si on ne l'utilise pas tout de suite).
+- l'état `error` (déclenché par tout `throw` dans le bloc de chargement — aujourd'hui validation du format, demain : `fetch` qui échoue, JSON malformé, etc.).
 
-Signature visée :
+Signature implémentée :
 
 ```ts
 function useData(): {
   olympics: Olympic[]
   isLoading: boolean
-  error: Error | null
+  error: string | null
 }
 ```
+
+> Choix de `string | null` plutôt que `Error | null` (initialement envisagé) : les pages consomment directement la valeur dans le rendu (`{error}`) sans avoir à extraire `.message`. Si on veut conserver la stack pour du debug en prod, on inversera le choix le jour où on branche un reporter.
 
 → Consommé par `HomePage` et `CountryPage`. Permet à n'importe quel composant futur d'accéder à la même source sans dupliquer la logique de fetch.
 
@@ -347,6 +350,18 @@ interface IndicatorProps {
 ```
 
 → Rendu par `HeaderComponent` via `.map()` sur la liste d'indicateurs reçue en props.
+
+### 8.4 ter — `app/components/ErrorState.tsx` (dumb, plein-écran)
+
+Écran d'erreur rendu par les pages quand `useData` expose un `error`. La spec (États, p. 6) demande explicitement *« Error : message clair + bouton retour »*. Le composant fournit :
+
+- un titre orienté utilisateur (« Impossible de charger les données ») ;
+- une description actionnable (vérifier la connexion, réessayer) ;
+- le détail technique en mention secondaire (passé en prop `message`, optionnel — utile au support) ;
+- deux actions : **Réessayer** (`window.location.reload()`) et **Retour à l'accueil** (`<Link to="/">`) ;
+- `role="alert"` pour la lecture d'écran.
+
+→ Utilisé via un *early return* dans chaque page après le guard `isLoading`. Centralise l'UI d'erreur, évite la duplication entre `HomePage` et `CountryPage`.
 
 ### 8.4 bis — `app/components/HeaderComponent.tsx` (dumb, réutilisable)
 
@@ -372,14 +387,14 @@ Même principe que `MedalsPieChart`, mais pour le graphique courbe d'une page d�
 ### 8.7 — `app/pages/HomePage.tsx` (smart)
 
 - Appelle `useData()`.
-- Affiche un loader pendant `isLoading`.
+- Affiche un `Loader` pendant `isLoading` puis un `ErrorState` si `error`.
 - Calcule les indicateurs globaux (nombre de pays, nombre d'éditions uniques — fini le `totalGamesEditions = 5` codé en dur).
 - Compose `HeaderComponent` (titre + indicateurs) + `MedalsPieChart`.
 
 ### 8.8 — `app/pages/CountryPage.tsx` (smart)
 
 - Lit `:id` via `useParams`.
-- Appelle `useData()` puis dérive le pays correspondant (avec garde sur `undefined`).
+- Appelle `useData()`, gère `isLoading` (→ `Loader`) et `error` (→ `ErrorState`), puis dérive le pays correspondant (avec garde sur `undefined`).
 - Gère l'état « pays introuvable » (redirection ou message dédié).
 - Compose `HeaderComponent` (nom du pays + indicateurs) + `EvolutionLineChart`.
 
@@ -470,6 +485,9 @@ L'architecture est explicitement pensée pour minimiser le coût de bascule :
                   + MedalsPieChart
   CountryPage ──► HeaderComponent ──► Indicator (×N)
                   + EvolutionLineChart
+
+  if isLoading  ──► Loader        (HomePage / CountryPage)
+  if error      ──► ErrorState    (HomePage / CountryPage)
 ```
 
 Tous les flèches « smart → dumb » descendent : les composants dumbs ne remontent jamais vers la source de données.

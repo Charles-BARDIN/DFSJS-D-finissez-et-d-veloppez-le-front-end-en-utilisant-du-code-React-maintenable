@@ -26,6 +26,7 @@ src/
     │   ├── HeaderComponent.tsx
     │   ├── Indicator.tsx
     │   ├── Loader.tsx
+    │   ├── ErrorState.tsx
     │   ├── MedalsPieChart.tsx
     │   └── EvolutionLineChart.tsx
     └── pages/                           ← composants « smart » (un par route)
@@ -56,16 +57,17 @@ Ces types sont consommés par le hook, les composants et les pages. Toute évolu
 ## Hook de données (`app/hooks/useData.ts`)
 
 ```ts
-useData(): { olympics: Olympic[]; isLoading: boolean }
+useData(): { olympics: Olympic[]; isLoading: boolean; error: string | null }
 ```
 
 Responsabilités :
 
 - charger les données (aujourd'hui : import JSON local + `setTimeout` de 500 ms pour simuler une latence ; demain : `fetch` d'une API REST) ;
 - exposer un état `isLoading` dédié, pour permettre aux pages d'afficher un écran de chargement ;
+- exposer un état `error` (`string | null`) déclenché par tout `throw` dans le bloc de chargement (validation du format, et plus tard : échec réseau, parsing, etc.) ;
 - nettoyer ses effets (`clearTimeout` au démontage) pour rester robuste face au double-render de `StrictMode` et à un futur arrêt prématuré côté réseau.
 
-**C'est le seul module de l'application qui connaît la source de la donnée.** Quand l'API back-end sera prête, on remplace le corps du hook (l'import JSON par un `fetch`, l'éventuelle gestion d'erreur, le retry…) ; les pages et composants consommateurs **ne changent pas une ligne**.
+**C'est le seul module de l'application qui connaît la source de la donnée.** Quand l'API back-end sera prête, on remplace le corps du hook (l'import JSON par un `fetch`, le retry…) ; le contrat retourné (`olympics` / `isLoading` / `error`) reste inchangé et les pages consommatrices **ne changent pas une ligne**.
 
 > Limite connue : `useData()` étant appelé indépendamment par chaque page, chaque navigation ré-instancie l'état local et rejoue le loader. Pour mutualiser l'état entre toutes les pages, l'évolution naturelle consiste à hisser la logique dans un `DataProvider` (Context API) au-dessus de `<Routes>`. Le hook deviendrait alors un simple `useContext(DataContext)`. Non implémenté à ce stade — l'API publique du hook reste prête pour cette bascule.
 
@@ -78,6 +80,7 @@ Composants de présentation purs : reçoivent leurs données en props, ne connai
 | `HeaderComponent` | `title: string`, `indicators: { label, value, accentClassName? }[]` | En-tête commun aux pages : affiche le titre + itère sur la liste d'indicateurs en déléguant chaque rendu à `Indicator`. Élimine la duplication titre + bloc indicateurs entre `HomePage` et `CountryPage`. |
 | `Indicator` | `label`, `value`, `accentClassName?` | Carte d'indicateur unitaire. Rendue par `HeaderComponent` via `.map()`. |
 | `Loader` | — | Écran de chargement plein-écran. Partagé par `HomePage` et `CountryPage`. |
+| `ErrorState` | `message?: string` | Écran d'erreur plein-écran rendu quand `useData` expose un `error`. Affiche un titre clair pour l'utilisateur, une description orientée action, le détail technique en mention secondaire, et deux boutons : « Réessayer » (`window.location.reload`) et « Retour à l'accueil » (`Link to="/"`). `role="alert"` pour la lecture d'écran. |
 | `MedalsPieChart` | `olympics: Olympic[]`, `onCountrySelect?: (id: number) => void` | Graphique camembert des médailles par pays. Encapsule l'enregistrement et la configuration Chart.js (Pie + Tooltip + Legend). Émet l'identifiant du pays sélectionné au clic — sans connaître la route à utiliser. |
 | `EvolutionLineChart` | `participations: Participation[]` | Graphique courbe de l'évolution des médailles dans le temps. Encapsule la configuration Chart.js (Line + scales + grilles). Trie les participations par année pour rendre l'affichage déterministe. |
 
@@ -89,18 +92,19 @@ Composants orchestrateurs : montés par le router, consomment les hooks, compose
 
 | Page | Route | Rôle |
 |---|---|---|
-| `HomePage` | `/` | Dashboard global. Lit `useData()`, calcule les indicateurs agrégés (nombre de pays, nombre d'éditions uniques dérivé des données — plus de magic number), affiche le `HeaderComponent` (titre + indicateurs) + `MedalsPieChart`. Branche la navigation via `useNavigate()` en réponse à `onCountrySelect`. |
-| `CountryPage` | `/country/:id` | Détail d'un pays. Lit `:id` via `useParams`, retrouve le pays via `useData()`, gère le cas « pays introuvable » (rendu d'un fallback + lien retour), calcule les agrégats du pays, affiche le `HeaderComponent` (nom du pays + indicateurs) + `EvolutionLineChart`. |
+| `HomePage` | `/` | Dashboard global. Lit `useData()`, gère `isLoading` (→ `Loader`) et `error` (→ `ErrorState`), calcule les indicateurs agrégés (nombre de pays, nombre d'éditions uniques dérivé des données — plus de magic number), affiche le `HeaderComponent` (titre + indicateurs) + `MedalsPieChart`. Branche la navigation via `useNavigate()` en réponse à `onCountrySelect`. |
+| `CountryPage` | `/country/:id` | Détail d'un pays. Lit `:id` via `useParams`, retrouve le pays via `useData()`, gère `isLoading` (→ `Loader`), `error` (→ `ErrorState`) et le cas « pays introuvable » (rendu d'un fallback + lien retour), calcule les agrégats du pays, affiche le `HeaderComponent` (nom du pays + indicateurs) + `EvolutionLineChart`. |
 | `NotFoundPage` | `*` (catch-all) | Page 404 minimale, lien retour vers l'accueil. |
 
 Une page se reconnaît au schéma :
 
 ```tsx
 const SomePage: FC = () => {
-  const { olympics, isLoading } = useData()    // 1. accès aux données via le hook
-  if (isLoading) return <Loader />             // 2. early return loading
-  // 3. dérivations métier (filtrage, agrégats)
-  // 4. composition de composants dumb
+  const { olympics, isLoading, error } = useData()      // 1. accès aux données via le hook
+  if (isLoading) return <Loader />                      // 2. early return loading
+  if (error) return <ErrorState message={error} />      // 3. early return erreur
+  // 4. dérivations métier (filtrage, agrégats)
+  // 5. composition de composants dumb
 }
 ```
 
@@ -145,6 +149,9 @@ const SomePage: FC = () => {
                   useNavigate('/country/:id')
   CountryPage ──► HeaderComponent ──► Indicator (× N)
                   + EvolutionLineChart
+
+  if isLoading  ──► Loader        (HomePage / CountryPage)
+  if error      ──► ErrorState    (HomePage / CountryPage)
 ```
 
 Les flèches descendent toujours de smart vers dumb. Aucun composant dumb ne remonte vers `useData` ni vers le router : ils communiquent vers le haut uniquement via leurs callbacks.
@@ -161,7 +168,6 @@ L'architecture est conçue pour que la bascule mock → API soit la plus indolor
 
 Évolutions futures naturelles :
 
-- Ajouter un état `error` dans `useData` pour gérer les échecs réseau.
 - Remonter l'état du hook dans un `DataProvider` (Context API) pour partager le chargement entre routes (cf. limite connue dans la section « Hook de données »).
 - Migrer vers `react-query` / TanStack Query si le volume de données ou les besoins de cache augmentent.
 

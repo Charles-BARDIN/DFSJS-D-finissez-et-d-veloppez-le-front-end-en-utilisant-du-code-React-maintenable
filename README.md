@@ -88,7 +88,6 @@ L'application consomme aujourd'hui un mock JSON statique (`src/assets/olympics.j
 ## Limites connues
 
 - **Pas de partage d'état entre routes.** `useData()` étant appelé indépendamment par chaque page, l'état local est ré-instancié à chaque navigation, et l'écran de chargement se rejoue brièvement. L'évolution naturelle est un `DataProvider` (Context API) au-dessus de `<Routes>` ; le hook deviendrait alors un simple `useContext`. Non implémenté à ce stade.
-- **Pas de gestion d'erreur réseau.** `useData()` n'expose pas encore d'état `error`. À ajouter quand l'API réelle sera branchée.
 - **Pas de tests automatisés.** Tests manuels en local (`npm run dev`) uniquement, conformément au périmètre de l'exercice.
 - **UI minimaliste.** Le présent livrable se concentre sur l'architecture ; l'implémentation visuelle complète (responsivité fine, bar chart, maquettes définitives, etc.) n'est pas dans le périmètre de cet exercice.
 

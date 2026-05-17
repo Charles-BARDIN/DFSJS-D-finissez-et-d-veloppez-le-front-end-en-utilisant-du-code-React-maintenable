@@ -3,13 +3,15 @@ import { useNavigate } from 'react-router-dom'
 import { useData } from '../hooks/useData'
 import { HeaderComponent } from '../components/HeaderComponent'
 import { Loader } from '../components/Loader'
+import { ErrorState } from '../components/ErrorState'
 import { MedalsPieChart } from '../components/MedalsPieChart'
 
 export const HomePage: FC = () => {
-  const { olympics, isLoading } = useData()
+  const { olympics, isLoading, error } = useData()
   const navigate = useNavigate()
 
   if (isLoading) return <Loader />
+  if (error) return <ErrorState message={error} />
 
   const totalParticipatingCountries = olympics.length
   const totalGamesEditions = new Set(

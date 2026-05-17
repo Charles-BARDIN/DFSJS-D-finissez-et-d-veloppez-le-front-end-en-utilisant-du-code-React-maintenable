@@ -29,7 +29,7 @@ export const MedalsPieChart: FC<MedalsPieChartProps> = ({
   onCountrySelect,
 }) => {
   const chartData = {
-    labels: olympics.map((o) => o.name),
+    labels: olympics.map((o) => o.country),
     datasets: [
       {
         label: 'Total des médailles',

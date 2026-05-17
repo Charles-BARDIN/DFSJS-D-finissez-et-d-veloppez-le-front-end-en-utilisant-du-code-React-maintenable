@@ -11,9 +11,9 @@ export const CountryPage: FC = () => {
 
   if (isLoading) return <Loader />
 
-  const country = olympics.find((o) => o.id === Number(id))
+  const olympic = olympics.find((o) => o.id === Number(id))
 
-  if (!country) {
+  if (!olympic) {
     return (
       <div className="min-h-screen bg-gray-900 text-white p-8">
         <div className="max-w-6xl mx-auto">
@@ -26,15 +26,15 @@ export const CountryPage: FC = () => {
     )
   }
 
-  const totalMedals = country.participations.reduce(
+  const totalMedals = olympic.participations.reduce(
     (sum, p) => sum + p.medalsCount,
     0,
   )
-  const totalAthletes = country.participations.reduce(
+  const totalAthletes = olympic.participations.reduce(
     (sum, p) => sum + p.athleteCount,
     0,
   )
-  const totalParticipations = country.participations.length
+  const totalParticipations = olympic.participations.length
 
   const indicators = [
     {
@@ -60,7 +60,7 @@ export const CountryPage: FC = () => {
         <Link to="/" className="text-blue-400 underline mb-4 inline-block">
           ← Retour
         </Link>
-        <h1 className="text-4xl font-bold mb-8">{country.name}</h1>
+        <h1 className="text-4xl font-bold mb-8">{olympic.country}</h1>
 
         <div className="mb-2">
           {indicators.map((indicator) => (
@@ -74,7 +74,7 @@ export const CountryPage: FC = () => {
         </div>
 
         <div className="bg-gray-800 p-8 rounded-lg shadow-xl">
-          <EvolutionLineChart participations={country.participations} />
+          <EvolutionLineChart participations={olympic.participations} />
         </div>
 
         <div className="text-sm text-gray-400">

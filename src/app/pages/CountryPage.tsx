@@ -1,7 +1,7 @@
 import type { FC } from 'react'
 import { Link, useParams } from 'react-router-dom'
 import { useData } from '../hooks/useData'
-import { Indicator } from '../components/Indicator'
+import { HeaderComponent } from '../components/HeaderComponent'
 import { EvolutionLineChart } from '../components/EvolutionLineChart'
 import { Loader } from '../components/Loader'
 
@@ -60,18 +60,7 @@ export const CountryPage: FC = () => {
         <Link to="/" className="text-blue-400 underline mb-4 inline-block">
           ← Retour
         </Link>
-        <h1 className="text-4xl font-bold mb-8">{olympic.country}</h1>
-
-        <div className="mb-2">
-          {indicators.map((indicator) => (
-            <Indicator
-              key={indicator.label}
-              label={indicator.label}
-              value={indicator.value}
-              accentClassName={indicator.accentClassName}
-            />
-          ))}
-        </div>
+        <HeaderComponent title={olympic.country} indicators={indicators} />
 
         <div className="bg-gray-800 p-8 rounded-lg shadow-xl">
           <EvolutionLineChart participations={olympic.participations} />

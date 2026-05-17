@@ -23,6 +23,7 @@ src/
     ├── hooks/
     │   └── useData.ts                   ← seul point d'accès aux données
     ├── components/                      ← composants « dumb » réutilisables
+    │   ├── HeaderComponent.tsx
     │   ├── Indicator.tsx
     │   ├── Loader.tsx
     │   ├── MedalsPieChart.tsx
@@ -74,7 +75,8 @@ Composants de présentation purs : reçoivent leurs données en props, ne connai
 
 | Composant | Props | Rôle |
 |---|---|---|
-| `Indicator` | `label`, `value`, `accentClassName?` | Carte d'indicateur unitaire. Utilisée via `.map()` dans les pages pour éviter la duplication. |
+| `HeaderComponent` | `title: string`, `indicators: { label, value, accentClassName? }[]` | En-tête commun aux pages : affiche le titre + itère sur la liste d'indicateurs en déléguant chaque rendu à `Indicator`. Élimine la duplication titre + bloc indicateurs entre `HomePage` et `CountryPage`. |
+| `Indicator` | `label`, `value`, `accentClassName?` | Carte d'indicateur unitaire. Rendue par `HeaderComponent` via `.map()`. |
 | `Loader` | — | Écran de chargement plein-écran. Partagé par `HomePage` et `CountryPage`. |
 | `MedalsPieChart` | `olympics: Olympic[]`, `onCountrySelect?: (id: number) => void` | Graphique camembert des médailles par pays. Encapsule l'enregistrement et la configuration Chart.js (Pie + Tooltip + Legend). Émet l'identifiant du pays sélectionné au clic — sans connaître la route à utiliser. |
 | `EvolutionLineChart` | `participations: Participation[]` | Graphique courbe de l'évolution des médailles dans le temps. Encapsule la configuration Chart.js (Line + scales + grilles). Trie les participations par année pour rendre l'affichage déterministe. |
@@ -87,8 +89,8 @@ Composants orchestrateurs : montés par le router, consomment les hooks, compose
 
 | Page | Route | Rôle |
 |---|---|---|
-| `HomePage` | `/` | Dashboard global. Lit `useData()`, calcule les indicateurs agrégés (nombre de pays, nombre d'éditions uniques dérivé des données — plus de magic number), affiche les `Indicator` via `.map()` + `MedalsPieChart`. Branche la navigation via `useNavigate()` en réponse à `onCountrySelect`. |
-| `CountryPage` | `/country/:id` | Détail d'un pays. Lit `:id` via `useParams`, retrouve le pays via `useData()`, gère le cas « pays introuvable » (rendu d'un fallback + lien retour), calcule les agrégats du pays, affiche les `Indicator` + `EvolutionLineChart`. |
+| `HomePage` | `/` | Dashboard global. Lit `useData()`, calcule les indicateurs agrégés (nombre de pays, nombre d'éditions uniques dérivé des données — plus de magic number), affiche le `HeaderComponent` (titre + indicateurs) + `MedalsPieChart`. Branche la navigation via `useNavigate()` en réponse à `onCountrySelect`. |
+| `CountryPage` | `/country/:id` | Détail d'un pays. Lit `:id` via `useParams`, retrouve le pays via `useData()`, gère le cas « pays introuvable » (rendu d'un fallback + lien retour), calcule les agrégats du pays, affiche le `HeaderComponent` (nom du pays + indicateurs) + `EvolutionLineChart`. |
 | `NotFoundPage` | `*` (catch-all) | Page 404 minimale, lien retour vers l'accueil. |
 
 Une page se reconnaît au schéma :
@@ -136,11 +138,13 @@ const SomePage: FC = () => {
             assets/olympics.json
             (futur : fetch API REST)
 
-  HomePage    ──► Indicator (× N) + MedalsPieChart
-                                       │ onCountrySelect(id)
-                                       ▼
-                                useNavigate('/country/:id')
-  CountryPage ──► Indicator (× N) + EvolutionLineChart
+  HomePage    ──► HeaderComponent ──► Indicator (× N)
+                  + MedalsPieChart
+                          │ onCountrySelect(id)
+                          ▼
+                  useNavigate('/country/:id')
+  CountryPage ──► HeaderComponent ──► Indicator (× N)
+                  + EvolutionLineChart
 ```
 
 Les flèches descendent toujours de smart vers dumb. Aucun composant dumb ne remonte vers `useData` ni vers le router : ils communiquent vers le haut uniquement via leurs callbacks.

@@ -262,7 +262,9 @@ Vue d'ensemble des 16 problèmes classés par impact, du plus bloquant au plus c
 src/
 ├── app/
 │   ├── components/                  ← composants « dumb » réutilisables
+│   │   ├── HeaderComponent.tsx
 │   │   ├── Indicator.tsx
+│   │   ├── Loader.tsx
 │   │   ├── MedalsPieChart.tsx
 │   │   └── EvolutionLineChart.tsx
 │   ├── pages/                       ← composants « smart » (une page = une route)
@@ -344,7 +346,20 @@ interface IndicatorProps {
 }
 ```
 
-→ Utilisé via `.map()` sur un tableau d'indicateurs construit dans chaque page.
+→ Rendu par `HeaderComponent` via `.map()` sur la liste d'indicateurs reçue en props.
+
+### 8.4 bis — `app/components/HeaderComponent.tsx` (dumb, réutilisable)
+
+En-tête commun aux deux pages. La spec (UI & composants attendus, p. 6) signale que `Dashboard` et `CountryDetail` partagent la même structure : un titre + une liste d'indicateurs (libellé + valeur). On extrait donc ce motif.
+
+```ts
+interface HeaderComponentProps {
+  title: string
+  indicators: { label: string; value: number | string; accentClassName?: string }[]
+}
+```
+
+Délègue le rendu de chaque indicateur au composant `Indicator` existant (option « composition »). Élimine la duplication titre + bloc indicateurs entre `HomePage` et `CountryPage`.
 
 ### 8.5 — `app/components/MedalsPieChart.tsx` (dumb)
 
@@ -359,14 +374,14 @@ Même principe que `MedalsPieChart`, mais pour le graphique courbe d'une page d�
 - Appelle `useData()`.
 - Affiche un loader pendant `isLoading`.
 - Calcule les indicateurs globaux (nombre de pays, nombre d'éditions uniques — fini le `totalGamesEditions = 5` codé en dur).
-- Compose `Indicator` (× N via `.map()`) + `MedalsPieChart`.
+- Compose `HeaderComponent` (titre + indicateurs) + `MedalsPieChart`.
 
 ### 8.8 — `app/pages/CountryPage.tsx` (smart)
 
 - Lit `:id` via `useParams`.
 - Appelle `useData()` puis dérive le pays correspondant (avec garde sur `undefined`).
 - Gère l'état « pays introuvable » (redirection ou message dédié).
-- Compose `Indicator` + `EvolutionLineChart`.
+- Compose `HeaderComponent` (nom du pays + indicateurs) + `EvolutionLineChart`.
 
 ### 8.9 — `app/pages/NotFoundPage.tsx` (dumb)
 
@@ -396,7 +411,8 @@ Mapping ligne-à-ligne entre l'existant et la cible. **Aucun fichier n'est encor
 | Interfaces implicites (`any`) | `app/models/Olympic.ts` | Création de `Olympic` + `Participation` |
 | `useEffect` + `setTimeout` + `useState` de `Home` (l. 149-162) | `app/hooks/useData.ts` | Hook réutilisable avec `isLoading` dédié |
 | `calculateTotalMedals` (l. 165-170) | Inline dans `HomePage` / `CountryPage` *ou* helper dans le hook | Typage strict |
-| Cartes statistiques (l. 233-246, 337-352) | `app/components/Indicator.tsx` | Composant unique + `.map()` |
+| Cartes statistiques (l. 233-246, 337-352) | `app/components/Indicator.tsx` (rendu via `HeaderComponent`) | Composant unique + `.map()` exécuté dans le `HeaderComponent` parent |
+| Titre de page + bloc d'indicateurs (motif récurrent Home/Country) | `app/components/HeaderComponent.tsx` | En-tête réutilisable : `title` + `indicators[]`, délègue à `Indicator` |
 | `chartData` + `chartOptions` + `<Pie>` (l. 180-216, 250) | `app/components/MedalsPieChart.tsx` | Props : `olympics: Olympic[]` |
 | `evolutionData` + `evolutionOptions` + `<Line>` (l. 287-329, 356) | `app/components/EvolutionLineChart.tsx` | Props : `participations: Participation[]` |
 | Composant `Home` (l. 147-260) | `app/pages/HomePage.tsx` | Smart : consomme `useData`, compose les dumbs |
@@ -450,8 +466,10 @@ L'architecture est explicitement pensée pour minimiser le coût de bascule :
             assets/olympics.json
             (futur : fetch API REST)
 
-  HomePage    ──► Indicator (×N) + MedalsPieChart
-  CountryPage ──► Indicator (×N) + EvolutionLineChart
+  HomePage    ──► HeaderComponent ──► Indicator (×N)
+                  + MedalsPieChart
+  CountryPage ──► HeaderComponent ──► Indicator (×N)
+                  + EvolutionLineChart
 ```
 
 Tous les flèches « smart → dumb » descendent : les composants dumbs ne remontent jamais vers la source de données.

@@ -1,106 +1,98 @@
-# TéléSport - Olympic Games History Dashboard
+# TéléSport — Historique des Jeux Olympiques
 
-Interactive web application to visualize historical performance data of countries in the Olympic Games.
+Application web React de visualisation des performances des pays aux Jeux Olympiques.
 
-## 🚀 Features
+> Projet OpenClassrooms — *Définissez et développez le front-end en utilisant du code React maintenable* (parcours Lead Developer JavaScript).
 
-- **Interactive Dashboard**: View medal counts by country with interactive charts
-- **Country Details**: Explore detailed statistics for each participating country
-- **Data Visualization**: Interactive charts powered by Chart.js
-- **Responsive Design**: Optimized for desktop and mobile devices
-- **Modern Stack**: Built with React 19, TypeScript, and Tailwind CSS
+## Fonctionnalités
 
-## 📋 Prerequisites
+- **Dashboard** (`/`) : indicateurs globaux (pays participants, éditions des JO) et graphique camembert (Chart.js) du total de médailles par pays.
+- **Page détail** (`/country/:id`) : indicateurs spécifiques au pays (participations, médailles, athlètes) et graphique courbe de l'évolution des médailles dans le temps.
+- **Navigation** : clic sur un segment du camembert → page détail. Lien retour disponible.
+- **Fallback 404** sur route inconnue.
+- **État de chargement** simulé (500 ms) au boot — prépare la latence d'une vraie API.
 
-- **Node.js** 22 LTS or higher
-- **npm** (included with Node.js)
+## Prérequis
 
-## 🛠️ Installation
+- **Node.js** 22 LTS ou supérieur
+- **npm** (livré avec Node.js)
 
-Clone the repository:
-
-```bash
-git clone https://github.com/openclassrooms/p2-dfsjs.git
-cd p2-dfsjs
-```
-
-Install dependencies:
+## Installation
 
 ```bash
+git clone https://github.com/Charles-BARDIN/DFSJS-D-finissez-et-d-veloppez-le-front-end-en-utilisant-du-code-React-maintenable.git
+cd DFSJS-D-finissez-et-d-veloppez-le-front-end-en-utilisant-du-code-React-maintenable
 npm install
 ```
 
-## 🎯 Usage
+## Scripts
 
-### Development Server
+| Commande | Effet |
+|---|---|
+| `npm run dev` | Lance le serveur de développement Vite (par défaut sur [http://localhost:5173](http://localhost:5173)). |
+| `npm run build` | Build de production (`tsc -b` + `vite build`). Vérifie le typage strict en plus du bundling. |
+| `npm run preview` | Sert localement le bundle de production. |
+| `npm run lint` | Lance ESLint en mode strict (`--max-warnings 0`). |
 
-Start the development server:
+## Stack technique
 
-```bash
-npm run dev
-```
+- **React 19** + React Compiler
+- **TypeScript** (`strict: true`, `verbatimModuleSyntax: true`)
+- **Vite 7** (dev server + build)
+- **React Router 6** (routing client)
+- **Tailwind CSS 4** (styling)
+- **Chart.js** + **react-chartjs-2** (visualisations)
+- **ESLint 9** flat config
 
-The application will be available at [http://localhost:5173](http://localhost:5173)
-
-### Production Build
-
-Build the application for production:
-
-```bash
-npm run build
-```
-
-### Linting
-
-Run the linter to check code quality:
-
-```bash
-npm run lint
-```
-
-## 📁 Project Structure
+## Structure du projet
 
 ```
-p2-dfsjs/
-├── public/              # Static public assets
+.
 ├── src/
-│   ├── App.tsx         # Main application component
-│   ├── main.tsx        # React entry point
-│   └── index.css       # Global styles
-├── index.html          # Main HTML page
-├── package.json        # Project dependencies
-├── tsconfig.json       # TypeScript configuration
-├── vite.config.ts      # Vite configuration
-├── tailwind.config.js  # Tailwind CSS configuration
-└── .eslintrc.cjs       # ESLint configuration
+│   ├── App.tsx                          ← composant racine : routing uniquement
+│   ├── main.tsx                         ← createRoot + StrictMode
+│   ├── index.css                        ← Tailwind + font
+│   ├── assets/
+│   │   └── olympics.json                ← données mockées (futur : API REST)
+│   └── app/
+│       ├── components/                  ← dumb components (props → JSX)
+│       │   ├── Indicator.tsx
+│       │   ├── Loader.tsx
+│       │   ├── MedalsPieChart.tsx
+│       │   └── EvolutionLineChart.tsx
+│       ├── pages/                       ← smart components (1 par route)
+│       │   ├── HomePage.tsx
+│       │   ├── CountryPage.tsx
+│       │   └── NotFoundPage.tsx
+│       ├── hooks/
+│       │   └── useData.ts               ← seul point d'accès aux données
+│       └── models/
+│           └── Olympic.ts               ← interfaces TypeScript du domaine
+├── ARCHITECTURE.md                      ← documentation de l'architecture
+├── notes-architecture.md                ← analyse du starter code + conception
+├── architecture.drawio                  ← schéma visuel (draw.io / diagrams.net)
+├── eslint.config.js
+├── tsconfig.json / tsconfig.app.json / tsconfig.node.json
+├── vite.config.ts
+└── index.html
 ```
 
-## 🔧 Tech Stack
+Détail des rôles, conventions et flux : voir [`ARCHITECTURE.md`](./ARCHITECTURE.md).
+Genèse de l'architecture (analyse du starter code) : voir [`notes-architecture.md`](./notes-architecture.md).
+Schéma visuel : ouvrir [`architecture.drawio`](./architecture.drawio) avec [diagrams.net](https://app.diagrams.net) ou l'extension VS Code « Draw.io Integration ».
 
-- **React 19** - UI library with latest features
-- **TypeScript** - Static type checking
-- **Vite 5** - Fast build tool and dev server
-- **Tailwind CSS 4** - Utility-first CSS framework
-- **React Router 6** - Client-side routing
-- **Chart.js** - Interactive data visualization
-- **ESLint** - Code quality and consistency
+## Données
 
-## 📊 Data
+L'application consomme aujourd'hui un mock JSON statique (`src/assets/olympics.json`) typé via les interfaces de `src/app/models/Olympic.ts`. Le hook `useData()` est l'unique point de contact entre l'UI et la source de données : quand l'API REST sera disponible, seul ce hook changera (remplacement de l'`import` par un `fetch`), les composants consommateurs restent identiques.
 
-The application currently uses mock data to simulate Olympic Games statistics. This architecture is designed to facilitate future integration with a REST API backend.
+## Limites connues
 
-## 🎨 Design
+- **Pas de partage d'état entre routes.** `useData()` étant appelé indépendamment par chaque page, l'état local est ré-instancié à chaque navigation, et l'écran de chargement se rejoue brièvement. L'évolution naturelle est un `DataProvider` (Context API) au-dessus de `<Routes>` ; le hook deviendrait alors un simple `useContext`. Non implémenté à ce stade.
+- **Pas de gestion d'erreur réseau.** `useData()` n'expose pas encore d'état `error`. À ajouter quand l'API réelle sera branchée.
+- **Pas de tests automatisés.** Tests manuels en local (`npm run dev`) uniquement, conformément au périmètre de l'exercice.
+- **UI minimaliste.** Le présent livrable se concentre sur l'architecture ; l'implémentation visuelle complète (responsivité fine, bar chart, maquettes définitives, etc.) n'est pas dans le périmètre de cet exercice.
 
-The application features:
-
-- Clean, modern interface optimized for data visualization
-- Responsive layout adapting to all screen sizes
-- Interactive charts with hover effects
-- Smooth navigation between pages
-
-## 📚 Documentation
-
-For more information on the technologies used:
+## Documentation utile
 
 - [React Documentation](https://react.dev)
 - [TypeScript Handbook](https://www.typescriptlang.org/docs/)
@@ -109,14 +101,6 @@ For more information on the technologies used:
 - [React Router Documentation](https://reactrouter.com)
 - [Chart.js Documentation](https://www.chartjs.org/docs/latest/)
 
-## 🤝 Contributing
+## Licence
 
-Contributions are welcome! Please feel free to submit a Pull Request.
-
-## 📝 License
-
-This project is available for educational and personal use.
-
----
-
-**Built with React 19 + TypeScript + Vite + Tailwind CSS**
+Projet pédagogique — usage personnel et éducatif.

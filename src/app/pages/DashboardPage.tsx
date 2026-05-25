@@ -32,7 +32,7 @@ export const DashboardPage: FC = () => {
   ];
 
   return (
-    <div className="min-h-screen bg-gray-900 text-white p-8">
+    <div className="min-h-screen bg-gray-900 text-white p-4 md:p-8">
       <div className="max-w-6xl mx-auto">
         <HeaderComponent
           title="Historique des Jeux Olympiques - TéléSport"
@@ -46,7 +46,7 @@ export const DashboardPage: FC = () => {
           </div>
         </HeaderComponent>
 
-        <div className="bg-gray-800 p-8 rounded-lg shadow-xl">
+        <div className="bg-gray-800 p-4 md:p-8 rounded-lg shadow-xl">
           <MedalsPieChart
             olympics={olympics}
             onCountrySelect={(countryId) => navigate(`/country/${countryId}`)}

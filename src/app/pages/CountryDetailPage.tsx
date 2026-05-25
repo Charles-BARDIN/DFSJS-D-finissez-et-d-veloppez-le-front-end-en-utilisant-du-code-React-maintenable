@@ -17,7 +17,7 @@ export const CountryDetailPage: FC = () => {
 
   if (!olympic) {
     return (
-      <div className="min-h-screen bg-gray-900 text-white p-8">
+      <div className="min-h-screen bg-gray-900 text-white p-4 md:p-8">
         <div className="max-w-6xl mx-auto">
           <h1 className="text-2xl font-bold mb-4">Pays introuvable</h1>
           <Link to="/" className="text-blue-400 underline">
@@ -57,7 +57,7 @@ export const CountryDetailPage: FC = () => {
   ]
 
   return (
-    <div className="min-h-screen bg-gray-900 text-white p-8">
+    <div className="min-h-screen bg-gray-900 text-white p-4 md:p-8">
       <div className="max-w-6xl mx-auto">
         <Link
           to="/"
@@ -68,7 +68,7 @@ export const CountryDetailPage: FC = () => {
         </Link>
         <HeaderComponent title={olympic.country} indicators={indicators} />
 
-        <div className="bg-gray-800 p-8 rounded-lg shadow-xl">
+        <div className="bg-gray-800 p-4 md:p-8 rounded-lg shadow-xl">
           <EvolutionLineChart participations={olympic.participations} />
         </div>
 

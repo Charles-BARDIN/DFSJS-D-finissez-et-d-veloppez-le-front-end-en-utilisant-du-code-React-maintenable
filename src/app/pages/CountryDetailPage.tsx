@@ -6,7 +6,7 @@ import { EvolutionLineChart } from '../components/EvolutionLineChart'
 import { Loader } from '../components/Loader'
 import { ErrorState } from '../components/ErrorState'
 
-export const CountryPage: FC = () => {
+export const CountryDetailPage: FC = () => {
   const { id } = useParams<{ id: string }>()
   const { olympics, isLoading, error } = useData()
 

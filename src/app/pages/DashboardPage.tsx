@@ -6,7 +6,7 @@ import { Loader } from '../components/Loader'
 import { ErrorState } from '../components/ErrorState'
 import { MedalsPieChart } from '../components/MedalsPieChart'
 
-export const HomePage: FC = () => {
+export const DashboardPage: FC = () => {
   const { olympics, isLoading, error } = useData()
   const navigate = useNavigate()
 

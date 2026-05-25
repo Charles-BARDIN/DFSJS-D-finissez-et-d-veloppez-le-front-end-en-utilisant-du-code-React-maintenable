@@ -30,8 +30,8 @@ src/
     │   ├── MedalsPieChart.tsx
     │   └── EvolutionLineChart.tsx
     └── pages/                           ← composants « smart » (un par route)
-        ├── HomePage.tsx
-        ├── CountryPage.tsx
+        ├── DashboardPage.tsx
+        ├── CountryDetailPage.tsx
         └── NotFoundPage.tsx
 ```
 
@@ -77,9 +77,9 @@ Composants de présentation purs : reçoivent leurs données en props, ne connai
 
 | Composant | Props | Rôle |
 |---|---|---|
-| `HeaderComponent` | `title: string`, `indicators: { label, value, accentClassName? }[]` | En-tête commun aux pages : affiche le titre + itère sur la liste d'indicateurs en déléguant chaque rendu à `Indicator`. Élimine la duplication titre + bloc indicateurs entre `HomePage` et `CountryPage`. |
+| `HeaderComponent` | `title: string`, `indicators: { label, value, accentClassName? }[]` | En-tête commun aux pages : affiche le titre + itère sur la liste d'indicateurs en déléguant chaque rendu à `Indicator`. Élimine la duplication titre + bloc indicateurs entre `DashboardPage` et `CountryDetailPage`. |
 | `Indicator` | `label`, `value`, `accentClassName?` | Carte d'indicateur unitaire. Rendue par `HeaderComponent` via `.map()`. |
-| `Loader` | — | Écran de chargement plein-écran. Partagé par `HomePage` et `CountryPage`. |
+| `Loader` | — | Écran de chargement plein-écran. Partagé par `DashboardPage` et `CountryDetailPage`. |
 | `ErrorState` | `message?: string` | Écran d'erreur plein-écran rendu quand `useData` expose un `error`. Affiche un titre clair pour l'utilisateur, une description orientée action, le détail technique en mention secondaire, et deux boutons : « Réessayer » (`window.location.reload`) et « Retour à l'accueil » (`Link to="/"`). `role="alert"` pour la lecture d'écran. |
 | `MedalsPieChart` | `olympics: Olympic[]`, `onCountrySelect?: (id: number) => void` | Graphique camembert des médailles par pays. Encapsule l'enregistrement et la configuration Chart.js (Pie + Tooltip + Legend). Émet l'identifiant du pays sélectionné au clic — sans connaître la route à utiliser. |
 | `EvolutionLineChart` | `participations: Participation[]` | Graphique courbe de l'évolution des médailles dans le temps. Encapsule la configuration Chart.js (Line + scales + grilles). Trie les participations par année pour rendre l'affichage déterministe. |
@@ -92,8 +92,8 @@ Composants orchestrateurs : montés par le router, consomment les hooks, compose
 
 | Page | Route | Rôle |
 |---|---|---|
-| `HomePage` | `/` | Dashboard global. Lit `useData()`, gère `isLoading` (→ `Loader`) et `error` (→ `ErrorState`), calcule les indicateurs agrégés (nombre de pays, nombre d'éditions uniques dérivé des données — plus de magic number), affiche le `HeaderComponent` (titre + indicateurs) + `MedalsPieChart`. Branche la navigation via `useNavigate()` en réponse à `onCountrySelect`. |
-| `CountryPage` | `/country/:id` | Détail d'un pays. Lit `:id` via `useParams`, retrouve le pays via `useData()`, gère `isLoading` (→ `Loader`), `error` (→ `ErrorState`) et le cas « pays introuvable » (rendu d'un fallback + lien retour), calcule les agrégats du pays, affiche le `HeaderComponent` (nom du pays + indicateurs) + `EvolutionLineChart`. |
+| `DashboardPage` | `/` | Dashboard global. Lit `useData()`, gère `isLoading` (→ `Loader`) et `error` (→ `ErrorState`), calcule les indicateurs agrégés (nombre de pays, nombre d'éditions uniques dérivé des données — plus de magic number), affiche le `HeaderComponent` (titre + indicateurs) + `MedalsPieChart`. Branche la navigation via `useNavigate()` en réponse à `onCountrySelect`. |
+| `CountryDetailPage` | `/country/:id` | Détail d'un pays. Lit `:id` via `useParams`, retrouve le pays via `useData()`, gère `isLoading` (→ `Loader`), `error` (→ `ErrorState`) et le cas « pays introuvable » (rendu d'un fallback + lien retour), calcule les agrégats du pays, affiche le `HeaderComponent` (nom du pays + indicateurs) + `EvolutionLineChart`. |
 | `NotFoundPage` | `*` (catch-all) | Page 404 minimale, lien retour vers l'accueil. |
 
 Une page se reconnaît au schéma :
@@ -113,8 +113,8 @@ const SomePage: FC = () => {
 ```tsx
 <BrowserRouter>
   <Routes>
-    <Route path="/" element={<HomePage />} />
-    <Route path="/country/:id" element={<CountryPage />} />
+    <Route path="/" element={<DashboardPage />} />
+    <Route path="/country/:id" element={<CountryDetailPage />} />
     <Route path="*" element={<NotFoundPage />} />
   </Routes>
 </BrowserRouter>
@@ -125,33 +125,35 @@ const SomePage: FC = () => {
 ## Flux des données
 
 ```
-                 ┌─────────────┐
-                 │   App.tsx   │  (router)
-                 └──────┬──────┘
-            ┌───────────┼───────────┐
-            ▼           ▼           ▼
-        HomePage   CountryPage   NotFoundPage
-        (smart)     (smart)        (dumb)
-            │           │
-            ▼           ▼
-          ┌──────────────────────┐
-          │  useData (hook)      │
-          └──────────┬───────────┘
-                     │
-                     ▼
-            assets/olympics.json
-            (futur : fetch API REST)
+                       ┌─────────────┐
+                       │   App.tsx   │  (router)
+                       └──────┬──────┘
+                              │
+          ┌───────────────────┼────────────────────┐
+          ▼                   ▼                    ▼
+    DashboardPage      CountryDetailPage      NotFoundPage
+       (smart)             (smart)               (dumb)
+          │                   │
+          ▼                   ▼
+         ┌──────────────────────┐
+         │   useData (hook)     │
+         └──────────┬───────────┘
+                    │
+                    ▼
+           assets/olympics.json
+           (futur : fetch API REST)
 
-  HomePage    ──► HeaderComponent ──► Indicator (× N)
-                  + MedalsPieChart
-                          │ onCountrySelect(id)
-                          ▼
-                  useNavigate('/country/:id')
-  CountryPage ──► HeaderComponent ──► Indicator (× N)
-                  + EvolutionLineChart
+  DashboardPage     ──► HeaderComponent ──► Indicator (× N)
+                    + MedalsPieChart
+                              │ onCountrySelect(id)
+                              ▼
+                    useNavigate('/country/:id')
 
-  if isLoading  ──► Loader        (HomePage / CountryPage)
-  if error      ──► ErrorState    (HomePage / CountryPage)
+  CountryDetailPage ──► HeaderComponent ──► Indicator (× N)
+                    + EvolutionLineChart
+
+  if isLoading      ──► Loader      (DashboardPage / CountryDetailPage)
+  if error          ──► ErrorState  (DashboardPage / CountryDetailPage)
 ```
 
 Les flèches descendent toujours de smart vers dumb. Aucun composant dumb ne remonte vers `useData` ni vers le router : ils communiquent vers le haut uniquement via leurs callbacks.

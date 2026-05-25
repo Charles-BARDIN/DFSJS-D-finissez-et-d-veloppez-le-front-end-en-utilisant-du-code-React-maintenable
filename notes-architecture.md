@@ -269,8 +269,8 @@ src/
 │   │   ├── MedalsPieChart.tsx
 │   │   └── EvolutionLineChart.tsx
 │   ├── pages/                       ← composants « smart » (une page = une route)
-│   │   ├── HomePage.tsx
-│   │   ├── CountryPage.tsx
+│   │   ├── DashboardPage.tsx
+│   │   ├── CountryDetailPage.tsx
 │   │   └── NotFoundPage.tsx
 │   ├── hooks/                       ← seul point d'accès aux données
 │   │   └── useData.ts
@@ -335,7 +335,7 @@ function useData(): {
 
 > Choix de `string | null` plutôt que `Error | null` (initialement envisagé) : les pages consomment directement la valeur dans le rendu (`{error}`) sans avoir à extraire `.message`. Si on veut conserver la stack pour du debug en prod, on inversera le choix le jour où on branche un reporter.
 
-→ Consommé par `HomePage` et `CountryPage`. Permet à n'importe quel composant futur d'accéder à la même source sans dupliquer la logique de fetch.
+→ Consommé par `DashboardPage` et `CountryDetailPage`. Permet à n'importe quel composant futur d'accéder à la même source sans dupliquer la logique de fetch.
 
 ### 8.4 — `app/components/Indicator.tsx` (dumb, réutilisable)
 
@@ -361,7 +361,7 @@ interface IndicatorProps {
 - deux actions : **Réessayer** (`window.location.reload()`) et **Retour à l'accueil** (`<Link to="/">`) ;
 - `role="alert"` pour la lecture d'écran.
 
-→ Utilisé via un *early return* dans chaque page après le guard `isLoading`. Centralise l'UI d'erreur, évite la duplication entre `HomePage` et `CountryPage`.
+→ Utilisé via un *early return* dans chaque page après le guard `isLoading`. Centralise l'UI d'erreur, évite la duplication entre `DashboardPage` et `CountryDetailPage`.
 
 ### 8.4 bis — `app/components/HeaderComponent.tsx` (dumb, réutilisable)
 
@@ -374,7 +374,7 @@ interface HeaderComponentProps {
 }
 ```
 
-Délègue le rendu de chaque indicateur au composant `Indicator` existant (option « composition »). Élimine la duplication titre + bloc indicateurs entre `HomePage` et `CountryPage`.
+Délègue le rendu de chaque indicateur au composant `Indicator` existant (option « composition »). Élimine la duplication titre + bloc indicateurs entre `DashboardPage` et `CountryDetailPage`.
 
 ### 8.5 — `app/components/MedalsPieChart.tsx` (dumb)
 
@@ -384,14 +384,14 @@ Encapsule Chart.js + react-chartjs-2 pour le graphique camembert. Reçoit en pro
 
 Même principe que `MedalsPieChart`, mais pour le graphique courbe d'une page détail. Reçoit en props la liste des `Participation`.
 
-### 8.7 — `app/pages/HomePage.tsx` (smart)
+### 8.7 — `app/pages/DashboardPage.tsx` (smart)
 
 - Appelle `useData()`.
 - Affiche un `Loader` pendant `isLoading` puis un `ErrorState` si `error`.
 - Calcule les indicateurs globaux (nombre de pays, nombre d'éditions uniques — fini le `totalGamesEditions = 5` codé en dur).
 - Compose `HeaderComponent` (titre + indicateurs) + `MedalsPieChart`.
 
-### 8.8 — `app/pages/CountryPage.tsx` (smart)
+### 8.8 — `app/pages/CountryDetailPage.tsx` (smart)
 
 - Lit `:id` via `useParams`.
 - Appelle `useData()`, gère `isLoading` (→ `Loader`) et `error` (→ `ErrorState`), puis dérive le pays correspondant (avec garde sur `undefined`).
@@ -407,8 +407,8 @@ Page 404 pour la route catch-all (`*`). Améliore la robustesse du routing.
 ```tsx
 <BrowserRouter>
   <Routes>
-    <Route path="/" element={<HomePage />} />
-    <Route path="/country/:id" element={<CountryPage />} />
+    <Route path="/" element={<DashboardPage />} />
+    <Route path="/country/:id" element={<CountryDetailPage />} />
     <Route path="*" element={<NotFoundPage />} />
   </Routes>
 </BrowserRouter>
@@ -425,13 +425,13 @@ Mapping ligne-à-ligne entre l'existant et la cible. **Aucun fichier n'est encor
 | `olympicsData` (l. 28-144) | `assets/olympics.json` | Extraction en JSON statique ; typage via `Olympic[]` |
 | Interfaces implicites (`any`) | `app/models/Olympic.ts` | Création de `Olympic` + `Participation` |
 | `useEffect` + `setTimeout` + `useState` de `Home` (l. 149-162) | `app/hooks/useData.ts` | Hook réutilisable avec `isLoading` dédié |
-| `calculateTotalMedals` (l. 165-170) | Inline dans `HomePage` / `CountryPage` *ou* helper dans le hook | Typage strict |
+| `calculateTotalMedals` (l. 165-170) | Inline dans `DashboardPage` / `CountryDetailPage` *ou* helper dans le hook | Typage strict |
 | Cartes statistiques (l. 233-246, 337-352) | `app/components/Indicator.tsx` (rendu via `HeaderComponent`) | Composant unique + `.map()` exécuté dans le `HeaderComponent` parent |
 | Titre de page + bloc d'indicateurs (motif récurrent Home/Country) | `app/components/HeaderComponent.tsx` | En-tête réutilisable : `title` + `indicators[]`, délègue à `Indicator` |
 | `chartData` + `chartOptions` + `<Pie>` (l. 180-216, 250) | `app/components/MedalsPieChart.tsx` | Props : `olympics: Olympic[]` |
 | `evolutionData` + `evolutionOptions` + `<Line>` (l. 287-329, 356) | `app/components/EvolutionLineChart.tsx` | Props : `participations: Participation[]` |
-| Composant `Home` (l. 147-260) | `app/pages/HomePage.tsx` | Smart : consomme `useData`, compose les dumbs |
-| Composant `Country` (l. 265-366) | `app/pages/CountryPage.tsx` | Smart : ajoute garde « not found », loading cohérent |
+| Composant `Home` (l. 147-260) | `app/pages/DashboardPage.tsx` | Smart : consomme `useData`, compose les dumbs |
+| Composant `Country` (l. 265-366) | `app/pages/CountryDetailPage.tsx` | Smart : ajoute garde « not found », loading cohérent |
 | `<BrowserRouter>` + `<Routes>` (l. 369-380) | `App.tsx` (à la racine de `src/`) | Ajoute `/country/:id` + catch-all |
 | Tous les `console.log` | — | À supprimer |
 | `eslint-disable @typescript-eslint/no-unused-vars` sur `Country` | — | À supprimer (composant désormais utilisé) |
@@ -439,7 +439,7 @@ Mapping ligne-à-ligne entre l'existant et la cible. **Aucun fichier n'est encor
 ## 10. Patterns React choisis et justification
 
 - **Custom Hook (`useData`)** : isole l'accès aux données. C'est le point névralgique de l'architecture : c'est lui qui basculera du mock vers une vraie API REST. Les composants n'auront strictement aucune ligne à changer le jour où on remplace `import data from '../assets/olympics.json'` par `fetch('/api/olympics')`.
-- **Séparation smart / dumb** : seules les pages (`HomePage`, `CountryPage`) consomment les hooks. Tous les composants de `components/` sont des fonctions pures `props → JSX` — facilement testables (en isolation, sans avoir à mocker un hook) et facilement réutilisables ailleurs.
+- **Séparation smart / dumb** : seules les pages (`DashboardPage`, `CountryDetailPage`) consomment les hooks. Tous les composants de `components/` sont des fonctions pures `props → JSX` — facilement testables (en isolation, sans avoir à mocker un hook) et facilement réutilisables ailleurs.
 - **Functional components + hooks natifs (`useState`, `useEffect`, `useParams`)** : pas de classe, pas de HOC (Higher-Order Component); le code reste idiomatique React 19.
 - **Co-localisation des types** : les interfaces vivent dans `models/`. Pour ce projet de taille modeste, un seul fichier `Olympic.ts` suffit ; on évite d'éclater prématurément.
 
@@ -463,31 +463,32 @@ L'architecture est explicitement pensée pour minimiser le coût de bascule :
 ## 13. Schéma de dépendances visé
 
 ```
-                 ┌─────────────┐
-                 │  App.tsx    │  (router)
-                 └──────┬──────┘
-            ┌───────────┼───────────┐
-            ▼           ▼           ▼
-        HomePage   CountryPage   NotFoundPage
-        (smart)     (smart)        (dumb)
-            │           │
-            │           │   useParams
-            ▼           ▼
-          ┌──────────────────────┐
-          │   useData (hook)     │
-          └──────────┬───────────┘
-                     │
-                     ▼
-            assets/olympics.json
-            (futur : fetch API REST)
+                       ┌─────────────┐
+                       │  App.tsx    │  (router)
+                       └──────┬──────┘
+                              │
+          ┌───────────────────┼────────────────────┐
+          ▼                   ▼                    ▼
+    DashboardPage      CountryDetailPage      NotFoundPage
+       (smart)             (smart)               (dumb)
+          │                   │
+          │                   │   useParams
+          ▼                   ▼
+         ┌──────────────────────┐
+         │   useData (hook)     │
+         └──────────┬───────────┘
+                    │
+                    ▼
+           assets/olympics.json
+           (futur : fetch API REST)
 
-  HomePage    ──► HeaderComponent ──► Indicator (×N)
-                  + MedalsPieChart
-  CountryPage ──► HeaderComponent ──► Indicator (×N)
-                  + EvolutionLineChart
+  DashboardPage     ──► HeaderComponent ──► Indicator (×N)
+                    + MedalsPieChart
+  CountryDetailPage ──► HeaderComponent ──► Indicator (×N)
+                    + EvolutionLineChart
 
-  if isLoading  ──► Loader        (HomePage / CountryPage)
-  if error      ──► ErrorState    (HomePage / CountryPage)
+  if isLoading      ──► Loader      (DashboardPage / CountryDetailPage)
+  if error          ──► ErrorState  (DashboardPage / CountryDetailPage)
 ```
 
 Tous les flèches « smart → dumb » descendent : les composants dumbs ne remontent jamais vers la source de données.

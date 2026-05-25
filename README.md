@@ -56,13 +56,15 @@ npm install
 │   │   └── olympics.json                ← données mockées (futur : API REST)
 │   └── app/
 │       ├── components/                  ← dumb components (props → JSX)
+│       │   ├── HeaderComponent.tsx
 │       │   ├── Indicator.tsx
 │       │   ├── Loader.tsx
+│       │   ├── ErrorState.tsx
 │       │   ├── MedalsPieChart.tsx
 │       │   └── EvolutionLineChart.tsx
 │       ├── pages/                       ← smart components (1 par route)
-│       │   ├── HomePage.tsx
-│       │   ├── CountryPage.tsx
+│       │   ├── DashboardPage.tsx
+│       │   ├── CountryDetailPage.tsx
 │       │   └── NotFoundPage.tsx
 │       ├── hooks/
 │       │   └── useData.ts               ← seul point d'accès aux données

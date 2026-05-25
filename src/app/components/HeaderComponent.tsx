@@ -1,4 +1,4 @@
-import type { FC } from 'react'
+import type { FC, PropsWithChildren } from 'react'
 import { Indicator } from './Indicator'
 
 interface HeaderIndicator {
@@ -12,13 +12,15 @@ interface HeaderComponentProps {
   indicators: HeaderIndicator[]
 }
 
-export const HeaderComponent: FC<HeaderComponentProps> = ({
+export const HeaderComponent: FC<PropsWithChildren<HeaderComponentProps>> = ({
   title,
   indicators,
+  children
 }) => {
   return (
     <header>
       <h1 className="text-4xl font-bold mb-8">{title}</h1>
+      {children}
       <div className="mb-2">
         {indicators.map((indicator) => (
           <Indicator

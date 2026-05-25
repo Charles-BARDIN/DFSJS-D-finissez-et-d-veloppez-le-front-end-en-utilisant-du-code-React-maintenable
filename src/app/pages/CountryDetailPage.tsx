@@ -59,8 +59,12 @@ export const CountryDetailPage: FC = () => {
   return (
     <div className="min-h-screen bg-gray-900 text-white p-8">
       <div className="max-w-6xl mx-auto">
-        <Link to="/" className="text-blue-400 underline mb-4 inline-block">
-          ← Retour
+        <Link
+          to="/"
+          aria-label="Retour à la page d'accueil"
+          className="text-blue-400 underline mb-4 inline-block"
+        >
+          <span aria-hidden="true">←</span> Retour
         </Link>
         <HeaderComponent title={olympic.country} indicators={indicators} />
 

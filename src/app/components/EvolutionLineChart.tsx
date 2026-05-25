@@ -64,8 +64,13 @@ export const EvolutionLineChart: FC<EvolutionLineChartProps> = ({
   }
 
   return (
-    <div className="h-100">
+    <figure className="h-100">
+      <figcaption className="sr-only">
+        Graphique en courbe illustrant l'évolution du nombre de médailles
+        obtenues par le pays au fil des éditions successives des Jeux
+        Olympiques.
+      </figcaption>
       <Line data={chartData} options={chartOptions} />
-    </div>
+    </figure>
   )
 }

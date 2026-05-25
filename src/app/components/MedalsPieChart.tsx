@@ -66,8 +66,13 @@ export const MedalsPieChart: FC<MedalsPieChartProps> = ({
   }
 
   return (
-    <div className="h-100">
+    <figure className="h-100">
+      <figcaption className="sr-only">
+        Graphique camembert présentant le total des médailles obtenues par
+        chaque pays, toutes éditions des Jeux Olympiques confondues. Cliquez
+        sur un segment pour ouvrir la page détail du pays correspondant.
+      </figcaption>
       <Pie data={chartData} options={chartOptions} />
-    </div>
+    </figure>
   )
 }
